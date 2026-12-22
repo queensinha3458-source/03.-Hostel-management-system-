@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayEase — Hostel Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">SE</div>
+        <div>
+          <h2>StayEase</h2>
+          <span>Hostel Manager</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span>📊</span> Dashboard
+        </button>
+        <button class="nav-btn" data-tab="rooms">
+          <span>🛏️</span> Rooms
+        </button>
+        <button class="nav-btn" data-tab="residents">
+          <span>🧑‍🎓</span> Residents
+        </button>
+        <button class="nav-btn" data-tab="allocations">
+          <span>🔑</span> Check-In / Out
+        </button>
+        <button class="nav-btn" data-tab="payments">
+          <span>💳</span> Rent & Fees
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="themeToggle" class="btn btn-outline full-width">🌙 Dark Mode</button>
+        <button id="resetDemoBtn" class="btn btn-danger-outline full-width">↺ Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="icon-btn mobile-only" aria-label="Toggle Menu">☰</button>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="exportJsonBtn" class="btn btn-outline">⬇ Export JSON</button>
+          <label class="btn btn-outline file-label">
+            ⬆ Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button id="quickAddResidentBtn" class="btn btn-primary">+ Add Resident</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard -->
+        <section id="tab-dashboard" class="tab-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Beds</div>
+              <div class="stat-value primary" id="statTotalBeds">0</div>
+              <div class="stat-sub" id="statTotalRooms">0 rooms</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Occupied Beds</div>
+              <div class="stat-value warning" id="statOccupiedBeds">0</div>
+              <div class="stat-sub" id="statAvailableBeds">0 available</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Active Residents</div>
+              <div class="stat-value" id="statActiveResidents">0</div>
+              <div class="stat-sub">Checked-in boarders</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Collected Rent</div>
+              <div class="stat-value success" id="statCollectedRent">৳0</div>
+              <div class="stat-sub" id="statPendingRent">৳0 pending</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Rent Records</h3>
+              <button class="btn btn-sm btn-outline" data-goto="payments">View All</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Resident</th>
+                    <th>Room</th>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rooms -->
+        <section id="tab-rooms" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="roomSearch" class="input" placeholder="Search room number or type..." />
+            <button id="openAddRoomModal" class="btn btn-primary">+ Add Room</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Room No</th>
+                    <th>Type</th>
+                    <th>Capacity</th>
+                    <th>Occupied</th>
+                    <th>Available</th>
+                    <th>Monthly Rent</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="roomsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Residents -->
+        <section id="tab-residents" class="tab-section">
+          <div class="toolbar">
+            <input type="text" id="residentSearch" class="input" placeholder="Search by name, ID, department, or phone..." />
+            <button id="openAddResidentModal" class="btn btn-primary">+ Add Resident</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Phone</th>
+                    <th>Room</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="residentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Check-In / Out -->
+        <section id="tab-allocations" class="tab-section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Assign Room (Check-In)</h3>
+              </div>
+              <form id="assignForm" class="form-stack">
+                <label>
+                  <span>Select Resident (Unassigned)</span>
+                  <select id="assignResidentSelect" class="input" required></select>
+                </label>
+                <label>
+                  <span>Select Room (Available Bed)</span>
+                  <select id="assignRoomSelect" class="input" required></select>
+                </label>
+                <label>
+                  <span>Check-In Date</span>
+                  <input type="date" id="checkInDateInput" class="input" required />
+                </label>
+                <button type="submit" class="btn btn-primary">Confirm Check-In</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Currently Checked-In Residents</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Resident</th>
+                      <th>Room</th>
+                      <th>Check-In</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="activeAllocationsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Rent & Fees -->
+        <section id="tab-payments" class="tab-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Generate / Record Monthly Rent</h3>
+            </div>
+            <form id="paymentForm" class="form-row-4">
+              <select id="paymentResidentSelect" class="input" required></select>
+              <input type="month" id="paymentMonthInput" class="input" required />
+              <input type="number" id="paymentAmountInput" class="input" min="0" placeholder="Amount (৳)" required />
+              <button type="submit" class="btn btn-primary">Add Bill</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Rent Ledger</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Resident</th>
+                    <th>Room</th>
+                    <th>Month</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Room Modal -->
+  <div class="modal-backdrop" id="roomModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="roomModalTitle">Add Room</h3>
+        <button class="icon-btn" data-close="roomModal">✕</button>
+      </div>
+      <form id="roomForm" class="form-stack">
+        <input type="hidden" id="roomIdInput" />
+        <div class="form-row">
+          <label>
+            <span>Room Number</span>
+            <input type="text" id="roomNumberInput" class="input" placeholder="e.g. R-101" required />
+          </label>
+          <label>
+            <span>Room Type</span>
+            <input type="text" id="roomTypeInput" class="input" placeholder="e.g. Shared / AC" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span>Bed Capacity</span>
+            <input type="number" id="roomCapacityInput" class="input" min="1" value="2" required />
+          </label>
+          <label>
+            <span>Monthly Rent (৳)</span>
+            <input type="number" id="roomRentInput" class="input" min="0" value="3500" required />
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="roomModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resident Modal -->
+  <div class="modal-backdrop" id="residentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="residentModalTitle">Add Resident</h3>
+        <button class="icon-btn" data-close="residentModal">✕</button>
+      </div>
+      <form id="residentForm" class="form-stack">
+        <input type="hidden" id="residentDocIdInput" />
+        <div class="form-row">
+          <label>
+            <span>Resident ID</span>
+            <input type="text" id="residentCodeInput" class="input" placeholder="e.g. HST-101" required />
+          </label>
+          <label>
+            <span>Department / Course</span>
+            <input type="text" id="residentDeptInput" class="input" placeholder="e.g. CSE" required />
+          </label>
+        </div>
+        <label>
+          <span>Full Name</span>
+          <input type="text" id="residentNameInput" class="input" required />
+        </label>
+        <label>
+          <span>Phone / Guardian Contact</span>
+          <input type="text" id="residentPhoneInput" class="input" required />
+        </label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="residentModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Resident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="script.js"></script>
+</body>
+</html>
